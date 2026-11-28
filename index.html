@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTMY · Taller privado · TV de la entrada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Marca RTMY: burdeos #741C1C sobre crema. Nada de negro ni blanco puro de fondo.
+     Mismo estilo que el póster de la camiseta (RTMY_camiseta_espalda_II):
+     Anton en relleno y en contorno a todo el ancho, Poppins Bold para la web. */
+  html, body { margin: 0; height: 100%; background: #FBF7EE; overflow: hidden; }
+
+  /* Lienzo 16:9 (1920x1080) escalado para llenar la pantalla. */
+  #tv {
+    position: absolute; left: 50%; top: 50%;
+    width: 1920px; height: 1080px;
+    transform-origin: 50% 50%;
+    overflow: hidden;
+  }
+  .t { font-family: "Anton", "Impact", sans-serif; }
+  .p { font-family: "Poppins", sans-serif; }
+</style>
+</head>
+<body>
+
+<svg id="tv" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1920" height="1080" fill="#FBF7EE"/>
+
+  <!-- Escena 1 · HOY TENEMOS UN / TALLER DE PAELLA / PRIVADO. -->
+  <g id="sA" opacity="0">
+    <text id="a1" class="t" x="96" y="325" font-size="233" textLength="1728" lengthAdjust="spacingAndGlyphs" fill="#741C1C" opacity="0">HOY TENEMOS UN</text>
+    <text id="a2" class="t" x="96" y="585" font-size="221" textLength="1728" lengthAdjust="spacingAndGlyphs" fill="#741C1C" opacity="0">TALLER DE PAELLA</text>
+    <text id="a3" class="t" x="96" y="955" font-size="349" textLength="1728" lengthAdjust="spacingAndGlyphs" fill="#741C1C" opacity="0">PRIVADO.</text>
+  </g>
+
+  <!-- Escena 2 · TÚ TAMBIÉN / PUEDES TENER EL TUYO / ESCRÍBENOS / email -->
+  <g id="sB" opacity="0">
+    <text id="b1" class="t" x="96" y="311" font-size="256" textLength="1728" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#741C1C" stroke-width="0" stroke-linejoin="round" opacity="0">TÚ TAMBIÉN</text>
+    <text id="b2" class="t" x="96" y="521" font-size="151" textLength="1728" lengthAdjust="spacingAndGlyphs" fill="#741C1C" opacity="0">PUEDES TENER EL TUYO</text>
+    <text id="b3" class="t" x="96" y="831" font-size="267" textLength="1728" lengthAdjust="spacingAndGlyphs" fill="#741C1C" opacity="0">ESCRÍBENOS</text>
+    <text id="b4" class="p" x="96" y="988" font-weight="700" font-size="110" textLength="1728" lengthAdjust="spacingAndGlyphs" fill="#741C1C" opacity="0">INFO@RICETOMEETYOU.FUN</text>
+  </g>
+
+  <!-- Escena 3 · HAZ PAELLA. MAKE FRIENDS (póster) -->
+  <g id="sC" opacity="0">
+    <g id="pushG">
+      <text id="haz" class="t" x="96" y="444" font-size="400" textLength="680" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#741C1C" stroke-width="0" stroke-linejoin="round" opacity="0">HAZ</text>
+      <text id="paella" class="t" x="836" y="444" font-size="400" textLength="988" lengthAdjust="spacingAndGlyphs" fill="#741C1C" opacity="0">PAELLA</text>
+      <text id="friends" class="t" x="96" y="729" font-size="250" textLength="1728" lengthAdjust="spacingAndGlyphs" fill="#741C1C" opacity="0">MAKE FRIENDS</text>
+      <rect id="regla" x="96" y="799" width="1728" height="10" fill="#741C1C" opacity="0"/>
+      <text id="pie" class="p" x="96" y="974" font-weight="700" font-size="150" textLength="1728" lengthAdjust="spacingAndGlyphs" fill="#741C1C" opacity="0">RICETOMEETYOU.FUN</text>
+    </g>
+  </g>
+</svg>
+
+<script>
+(() => {
+  // ?t=12.5 -> congela la animación en ese segundo (para revisar un instante)
+  const P = new URLSearchParams(location.search);
+  const FIXED_T = P.has('t') ? parseFloat(P.get('t')) : null;
+
+  // Bucle de 30 s: escena 1 (0–10), escena 2 (10–20), escena 3 (20–30).
+  const LOOP = 30;
+  const SCENE = 10;
+
+  const $ = (id) => document.getElementById(id);
+  const tv = $('tv');
+
+  function fit() {
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    tv.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+
+  // Movimiento cálido y pausado: solo fundidos y subidas cortas.
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const ramp = (t, a, b) => clamp01((t - a) / (b - a));
+  const ease = (x) => 1 - Math.pow(1 - x, 3);
+  const sceneAlpha = (s) => ramp(s, 0, 0.5) * (1 - ramp(s, 9.4, 10));
+
+  function fadeUp(el, t, a, b, dist = 28) {
+    const k = ease(ramp(t, a, b));
+    el.setAttribute('opacity', k.toFixed(4));
+    el.setAttribute('transform', `translate(0 ${((1 - k) * dist).toFixed(2)})`);
+  }
+
+  // ---- Escena 1 (t local, 0–10) ----
+  function drawA(t) {
+    $('sA').setAttribute('opacity', sceneAlpha(t));
+    fadeUp($('a1'), t, 0.5, 1.3);
+    fadeUp($('a2'), t, 1.2, 2.0);
+    fadeUp($('a3'), t, 1.9, 2.8);
+  }
+
+  // ---- Escena 2 (t local, 0–10) ----
+  function drawB(t) {
+    $('sB').setAttribute('opacity', sceneAlpha(t));
+
+    // "TÚ TAMBIÉN" en contorno: aparece y el trazo engorda, como HAZ.
+    const b1 = $('b1');
+    b1.setAttribute('opacity', ramp(t, 0.3, 1.0).toFixed(4));
+    b1.setAttribute('stroke-width', (ramp(t, 0.3, 1.2) * 5).toFixed(2));
+
+    fadeUp($('b2'), t, 1.4, 2.2, 20);
+
+    // "ESCRÍBENOS" entra creciendo desde su centro.
+    const k3 = ease(ramp(t, 2.2, 3.0));
+    const cx = 960, cy = 831 - 115;
+    $('b3').setAttribute('opacity', k3.toFixed(4));
+    $('b3').setAttribute('transform',
+      `translate(${cx} ${cy}) scale(${(0.95 + 0.05 * k3).toFixed(4)}) translate(${-cx} ${-cy})`);
+
+    fadeUp($('b4'), t, 3.4, 4.2, 14);
+  }
+
+  // ---- Escena 3 (t local, 0–10). Mismos tiempos que HazPaellaKinetic. ----
+  function drawC(t) {
+    $('sC').setAttribute('opacity', sceneAlpha(t));
+
+    const haz = $('haz');
+    haz.setAttribute('opacity', ramp(t, 0, 0.6).toFixed(4));
+    haz.setAttribute('stroke-width', (ramp(t, 0, 0.87) * 6).toFixed(2));
+
+    const kp = ease(ramp(t, 0.67, 1.27));
+    const cx = 1330, cy = 444 - 172;
+    const s = 0.94 + 0.06 * kp;
+    const paella = $('paella');
+    paella.setAttribute('opacity', kp.toFixed(4));
+    paella.setAttribute('transform', `translate(${cx} ${cy}) scale(${s.toFixed(4)}) translate(${-cx} ${-cy})`);
+
+    const rise = (a, b, dist) => {
+      const k = ease(ramp(t, a, b));
+      return { o: k.toFixed(4), y: ((1 - k) * dist).toFixed(2) };
+    };
+    const m = rise(1.4, 1.93, 16);
+    $('friends').setAttribute('opacity', m.o);
+    $('friends').setAttribute('transform', `translate(0 ${m.y})`);
+
+    $('regla').setAttribute('opacity', ramp(t, 1.87, 2.4).toFixed(4));
+
+    const f = rise(2.07, 2.6, 12);
+    $('pie').setAttribute('opacity', f.o);
+    $('pie').setAttribute('transform', `translate(0 ${f.y})`);
+
+    const push = 0.97 + 0.03 * ease(ramp(t, 0, 6.5));
+    $('pushG').setAttribute('transform', `translate(960 540) scale(${push.toFixed(4)}) translate(-960 -540)`);
+  }
+
+  function draw(now) {
+    const t = (FIXED_T !== null ? FIXED_T : now) % LOOP;
+    drawA(t);
+    drawB(Math.max(0, t - SCENE));
+    drawC(Math.max(0, t - 2 * SCENE));
+  }
+
+  window.addEventListener('resize', fit);
+  fit();
+
+  if (FIXED_T !== null) {
+    draw(FIXED_T);
+  } else {
+    const t0 = performance.now();
+    const loop = () => {
+      draw((performance.now() - t0) / 1000);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>
