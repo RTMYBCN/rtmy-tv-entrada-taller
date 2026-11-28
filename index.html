@@ -69,9 +69,18 @@
   const $ = (id) => document.getElementById(id);
   const tv = $('tv');
 
+  // La TV está en vertical (lado largo arriba-abajo). La animación se compone
+  // en horizontal (1920x1080) y se gira 90º en sentido antihorario para llenar la pantalla.
+  // ?rotate=0 la muestra sin girar, para revisarla en un ordenador en horizontal.
+  const ROTATE = P.get('rotate') !== '0';
+
   function fit() {
-    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-    tv.style.transform = `translate(-50%, -50%) scale(${s})`;
+    const W = ROTATE ? 1080 : 1920;
+    const H = ROTATE ? 1920 : 1080;
+    const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    tv.style.transform = ROTATE
+      ? `translate(-50%, -50%) scale(${s}) rotate(-90deg)`
+      : `translate(-50%, -50%) scale(${s})`;
   }
 
   // Movimiento cálido y pausado: solo fundidos y subidas cortas.
